@@ -1,2 +1,6 @@
 .DS_Store
 *.log
+
+# Local source attachments; no longer linked by the published UI.
+assets/journeys/
+__pycache__/

@@ -45,7 +45,7 @@ function readUpdateView() {
 
 window.AppUpdateBridge = {
   isSafe() {
-    if (document.querySelector('.modal-overlay:not(.hidden), #generating-overlay:not(.hidden), #tab-content-settings.active')) return false;
+    if (document.querySelector('dialog[open], .modal-overlay:not(.hidden), #generating-overlay:not(.hidden), #tab-content-settings.active')) return false;
     if (document.getElementById('reflection-share-note')?.readOnly) return false;
     const nameInput = document.getElementById('input-family-name');
     if (nameInput?.dataset.updateDirty === 'true' && nameInput.value.trim() !== appState.familyName) return false;

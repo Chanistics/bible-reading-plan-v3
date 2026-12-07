@@ -107,3 +107,64 @@
 
 .journey-map-actions { display:flex; flex-wrap:wrap; gap:4px 18px; margin:10px 0; }
 .journey-map-actions a:first-child { font-weight:700; }
+
+/* Place links keep the original timetable's typography and spacing. */
+.journey-dialog a.journey-location-link { display:inline; padding:0; min-height:0; color:inherit; text-decoration:underline; text-decoration-color:currentColor; text-underline-offset:4px; }
+.journey-dialog a.journey-location-link:hover { text-decoration-thickness:2px; }
+
+.journey-guide { max-width:860px; margin:auto; }
+.journey-guide header h3 { font-size:26px; margin:8px 0; }
+.journey-document-pages { margin-top:24px; }
+.journey-document-page { margin:0 0 28px; scroll-margin-top:80px; }
+.journey-document-page figcaption { font-size:13px; color:var(--j-muted); margin-bottom:8px; }
+.journey-dialog .journey-document-page a { display:block; padding:0; }
+.journey-document-page img { display:block; width:100%; height:auto; background:white; border:1px solid var(--j-line); }
+.journey-guide-jump { margin-top:16px; }
+@media(max-width:700px) { .journey-document-pages { margin-left:-12px; margin-right:-12px; } .journey-document-page figcaption { padding:0 4px; } }
+
+.journey-guide-sections { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 16px; }
+.journey-guide-sections button { min-height:44px; max-width:100%; padding:10px 14px; border:1px solid var(--j-line); border-radius:4px; background:#fff; color:var(--j-green); font-size:14px; }
+.journey-guide-sections button[aria-pressed=true] { background:var(--j-green); color:#fff; border-color:var(--j-green); }
+.journey-document-page img { box-sizing:border-box; }
+@media(max-width:700px) { .journey-guide-sections { gap:6px; } .journey-guide-sections button { font-size:13px; padding:10px 12px; } }
+
+.journey-page-surface { position:relative; }
+.journey-dialog a.journey-source-hotspot { position:absolute; display:block; min-height:0; padding:0; z-index:1; border-radius:2px; }
+.journey-source-hotspot:hover,.journey-source-hotspot:focus-visible { background:rgba(33,78,62,.15); outline:2px solid #214e3e; }
+.journey-source-list ul { padding-left:20px; }
+.journey-source-list a { overflow-wrap:anywhere; }
+.journey-archive-heading { margin-bottom:24px; }
+.journey-archive-heading h3 { font-size:24px; margin-bottom:8px; }
+.journey-archive-heading p,.journey-archive-list p { color:var(--text-muted); }
+.journey-archive-list { display:grid; gap:20px; }
+.journey-archive-list article { padding:24px; border:1px solid var(--border); border-radius:8px; }
+.journey-archive-list h4 { font-size:22px; margin:12px 0; }
+.journey-archive-list button,.journey-calendar-open { min-height:44px; padding:10px 14px; background:#214e3e; color:#fff; border:0; border-radius:4px; cursor:pointer; font:inherit; }
+.journey-archive-list button { margin-top:16px; }
+.journey-calendar-open { font-size:13px; }
+.journey-dialog button.journey-source-hotspot { position:absolute; min-height:0; padding:0; z-index:1; background:transparent; border:0; cursor:pointer; }
+
+.journey-tabs { overflow-x:auto; }
+.journey-tabs button { flex-shrink:0; white-space:nowrap; }
+.journey-notice-index { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.journey-notice-index button { min-height:44px; padding:8px 12px; border:1px solid var(--j-line); border-radius:4px; background:#fff; color:var(--j-green); text-align:left; }
+@media(max-width:700px) { .journey-tabs { gap:16px; } .journey-tabs button { font-size:13px; } }
+.journey-notices { max-width:820px; margin:auto; }
+.journey-notices header h3 { font-size:26px; margin:8px 0; }
+.journey-notice-index button[aria-pressed=true] { background:var(--j-green); color:white; }
+.journey-notice-content { margin-top:28px; }
+.journey-notice-content h4 { font-size:23px; margin-bottom:20px; }
+.journey-duty-section { margin:20px 0; }
+.journey-duty-section h5 { font-size:17px; padding-bottom:10px; border-bottom:1px solid var(--j-line); margin-bottom:12px; }
+.journey-duty-section ul { padding-left:22px; }
+.journey-duty-section li { margin:10px 0; line-height:1.8; }
+.journey-duty-section p { margin:12px 0; }
+.journey-address { margin:16px 0; padding:14px; background:#eaf0ea; border-radius:4px; }
+.journey-address label { display:block; font-size:13px; margin-bottom:8px; }
+.journey-dialog .journey-address textarea { display:block; box-sizing:border-box; width:100%; resize:none; font:15px/1.7 sans-serif; background:white; color:#213b30; border:1px solid var(--j-line); padding:8px; }
+.journey-address button { min-height:44px; padding:8px 14px; margin:8px 12px 0 0; color:white; background:var(--j-green); border:0; border-radius:4px; }
+.journey-copy-status { font-size:13px; }
+.journey-address>a { display:block; font-size:12px; }
+.journey-dialog .journey-address textarea { background:#fff !important; color:#213b30 !important; color-scheme:light; }
+.journey-duty-assignees { color:var(--j-green); background:#eaf0ea; padding:10px 14px; border-radius:4px; line-height:1.8; }
+.journey-duty-assignees strong { margin-right:10px; }

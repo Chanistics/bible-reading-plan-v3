@@ -272,8 +272,21 @@ function getPlanTotalDays(plan = currentPlan) {
   return getPlanDates(plan).length;
 }
 
+// Published journey dates are shared data, not duplicated in personal storage.
+function getCommunityJourneyEvents() {
+  return (window.PRAYER_JOURNEYS || []).filter(j=>j.startDate && j.endDate).flatMap(j=>j.days.map((day,index)=>{
+    const date=new Date(j.startDate+'T00:00:00Z'); date.setUTCDate(date.getUTCDate()+index);
+    const dateStr=date.toISOString().slice(0,10);
+    return {id:'journey-'+j.id+'-'+index, journeyId:j.id, journeyDay:index, title:j.location+' 기도여정 · '+day.title, startDate:dateStr,endDate:dateStr,color:'green'};
+  }));
+}
+function openCommunityJourney(event) {
+  closeEventModal();
+  window.dispatchEvent(new CustomEvent('open-community-journey',{detail:{id:event.journeyId,day:event.journeyDay}}));
+}
+
 function getEventsForDate(dateStr) {
-  return (appState.events || []).filter(e => dateStr >= e.startDate && dateStr <= e.endDate);
+  return [...(appState.events || []), ...getCommunityJourneyEvents()].filter(e => dateStr >= e.startDate && dateStr <= e.endDate);
 }
 
 function getEventsForWeek(weekDateStrs) {
@@ -282,7 +295,7 @@ function getEventsForWeek(weekDateStrs) {
 
   const firstVisibleDate = visibleDates[0];
   const lastVisibleDate = visibleDates[visibleDates.length - 1];
-  return (appState.events || [])
+  return [...(appState.events || []), ...getCommunityJourneyEvents()]
     .filter(evt => evt.startDate <= lastVisibleDate && evt.endDate >= firstVisibleDate)
     .sort((a, b) => {
       if (a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
@@ -1029,7 +1042,7 @@ async function initApp() {
 
   const updateView = readUpdateView();
   if (updateView) {
-    if (['dashboard', 'reading', 'weekly', 'annual', 'settings'].includes(updateView.tab)) appState.activeTab = updateView.tab;
+    if (['dashboard', 'reading', 'weekly', 'annual', 'journeys', 'settings'].includes(updateView.tab)) appState.activeTab = updateView.tab;
     if (currentPlan[updateView.date]) activeDateStr = updateView.date;
     else if (updateView.tab === 'weekly') selectCalendarWeek(updateView.date);
     if (updateView.calendar && !Number.isNaN(Date.parse(updateView.calendar))) calendarCurrentDate = new Date(updateView.calendar);
@@ -4360,6 +4373,7 @@ function renderEventModalList(dateStr) {
       <button class="btn-delete-event" title="삭제" aria-label="${escapeHtml(evt.title)} 일정 삭제">&times;</button>
     `;
     
+    if (evt.journeyId) { const button=item.querySelector('.btn-delete-event'); button.className='journey-calendar-open'; button.textContent='여정 일정 보기'; button.title='여정 일정 보기'; button.setAttribute('aria-label',evt.title+' 보기'); button.addEventListener('click',()=>openCommunityJourney(evt)); listContainer.appendChild(item); return; }
     item.querySelector('.btn-delete-event').addEventListener('click', (e) => {
       e.stopPropagation();
       deleteModalEvent(evt.id);
@@ -4457,6 +4471,7 @@ function renderSelectedDateEvents() {
         <span style="font-weight: 500;">${escapeHtml(evt.title)}</span>${dateRangeInfo}
       </div>
     `;
+    if (evt.journeyId) { const button=document.createElement('button'); button.type='button'; button.className='journey-calendar-open'; button.textContent='여정 일정 보기'; button.addEventListener('click',()=>openCommunityJourney(evt)); div.appendChild(button); }
     listEl.appendChild(div);
   });
 }

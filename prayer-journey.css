@@ -104,3 +104,6 @@
 .journey-map .leaflet-control-zoom a { color:#213b30; }
 .journey-map-status:empty { display:none; }
 @media(max-width:700px) { .journey-map { height:310px; } }
+
+.journey-map-actions { display:flex; flex-wrap:wrap; gap:4px 18px; margin:10px 0; }
+.journey-map-actions a:first-child { font-weight:700; }

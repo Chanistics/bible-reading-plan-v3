@@ -12,16 +12,21 @@
   host.hidden = false;
   host.innerHTML = journeys.map((journey, index) => `<button type="button" class="journey-banner" data-journey="${index}" aria-haspopup="dialog"><span class="journey-banner-label">공동체 기도여정</span><span class="journey-banner-main"><strong>${escape(journey.title)}</strong><span>${escape(journey.location)} · ${escape(journey.dates)}</span></span><span class="journey-banner-action">일정과 방문지 보기 <span aria-hidden="true">↗</span></span></button>`).join('');
   const link = (label, url) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} <span aria-hidden="true">↗</span></a>`;
+  function stopLinks(stop) {
+    // Omitting origin lets Google Maps use the visitor's location or ask for a start point.
+    const destination = encodeURIComponent(stop.query);
+    return `<div class="journey-map-actions">${link('현재 위치에서 길찾기 (Google 지도)', 'https://www.google.com/maps/dir/?api=1&destination='+destination)}${link('장소 정보 보기', 'https://www.google.com/maps/search/?api=1&query='+destination)}</div><p class="journey-muted">Google 지도에서 이동 수단을 선택하세요. 현재 위치를 찾지 못하면 출발지를 입력해 주세요.</p>`;
+  }
   let journeyMap, mapMarkers = [], mapResize;
   function routeMap() {
     const stop = current.mapStops[selectedStop];
-    return `<section class="journey-route" aria-labelledby="journey-route-title"><div class="journey-route-title"><h3 id="journey-route-title">한눈에 보는 여정</h3><p class="journey-muted">나고야 · 이세 · 도코나메 / 지도를 확대하거나 장소를 선택해 보세요.</p></div><div class="journey-route-layout"><div><div id="journey-live-map" class="journey-map" role="region" aria-label="전체 방문지 지도"></div><p id="journey-map-status" class="journey-muted" role="status"></p><button type="button" class="journey-text-button" data-map-all>전체 방문지 보기</button></div><div><div class="journey-map-stops" role="group" aria-label="지도 장소 선택">${current.mapStops.map((p,i)=>`<button type="button" data-stop="${i}" aria-pressed="${selectedStop===i}">${escape(p.name)}</button>`).join('')}</div><div class="journey-map-detail" aria-live="polite"><strong>${escape(stop.name)}</strong><p>${escape(stop.detail)}</p>${link('실제 지도 열기','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stop.query))}</div><p class="journey-muted">핀은 시설의 대표 위치입니다. 출입구·택시 승하차 지점은 별도로 확인해 주세요. 지도 배경을 보려면 인터넷 연결이 필요합니다.</p></div></div></section>`;
+    return `<section class="journey-route" aria-labelledby="journey-route-title"><div class="journey-route-title"><h3 id="journey-route-title">한눈에 보는 여정</h3><p class="journey-muted">나고야 · 이세 · 도코나메 / 지도를 확대하거나 장소를 선택해 보세요.</p></div><div class="journey-route-layout"><div><div id="journey-live-map" class="journey-map" role="region" aria-label="전체 방문지 지도"></div><p id="journey-map-status" class="journey-muted" role="status"></p><button type="button" class="journey-text-button" data-map-all>전체 방문지 보기</button></div><div><div class="journey-map-stops" role="group" aria-label="지도 장소 선택">${current.mapStops.map((p,i)=>`<button type="button" data-stop="${i}" aria-pressed="${selectedStop===i}">${escape(p.name)}</button>`).join('')}</div><div class="journey-map-detail" aria-live="polite"><strong>${escape(stop.name)}</strong><p>${escape(stop.detail)}</p>${stopLinks(stop)}</div><p class="journey-muted">핀은 시설의 대표 위치입니다. 출입구·택시 승하차 지점은 별도로 확인해 주세요. 지도 배경을 보려면 인터넷 연결이 필요합니다.</p></div></div></section>`;
   }
   function selectStop(index, zoom = true) {
     selectedStop = index;
     const stop = current.mapStops[index];
     dialog.querySelectorAll('[data-stop]').forEach(button=>button.setAttribute('aria-pressed', String(Number(button.dataset.stop)===index)));
-    dialog.querySelector('.journey-map-detail').innerHTML = `<strong>${escape(stop.name)}</strong><p>${escape(stop.detail)}</p>${link('실제 지도 열기','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stop.query))}`;
+    dialog.querySelector('.journey-map-detail').innerHTML = `<strong>${escape(stop.name)}</strong><p>${escape(stop.detail)}</p>${stopLinks(stop)}`;
     if (journeyMap && zoom) { journeyMap.setView([stop.lat,stop.lng],14); mapMarkers[index].openPopup(); }
   }
   function fitMap() {

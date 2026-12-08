@@ -67,8 +67,40 @@ function convertTorahReading(reading) {
 }
 
 function main() {
-  ['bible-data.js', 'parasha-data.js', 'parasha-details.js', 'calendar-data.js', 'hebcal.js', 'generator.js', 'app.js']
+  ['bible-data.js', 'parasha-data.js', 'parasha-details.js', 'calendar-data.js', 'hebcal.js', 'generator.js', 'prayer-journeys.js', 'app.js']
     .forEach(load);
+
+  for (let year = 2025; year <= 2029; year++) {
+    for (let month = 0; month < 12; month++) {
+      const weeks = context.getCalendarMonthWeeks(year, month);
+      const dates = Array.from(weeks.flat());
+      assert(weeks.every(week => week.length === 7), 'Calendar rows must contain seven dates');
+      assert.strictEqual(new Date(`${dates[0]}T00:00:00Z`).getUTCDay(), 0, 'Calendar rows start on Sunday');
+      assert.strictEqual(new Set(dates).size, dates.length, 'Calendar dates must not repeat');
+      dates.slice(1).forEach((date, index) => assert.strictEqual(dayDifference(dates[index], date), 1));
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      assert.strictEqual(dates.filter(date => date.startsWith(prefix)).length,
+        new Date(Date.UTC(year, month + 1, 0)).getUTCDate(), 'Every date in the month must appear');
+    }
+  }
+
+  for (const journey of context.window.PRAYER_JOURNEYS || []) {
+    if (!journey.startDate || !journey.endDate) continue;
+    const [year, month] = journey.startDate.split('-').map(Number);
+    const week = context.getCalendarMonthWeeks(year, month - 1).find(dates => dates.includes(journey.startDate));
+    const events = context.getEventsForWeek(week).filter(event => event.journeyId === journey.id);
+    assert.strictEqual(events.length, 1, 'A journey must appear as one range per calendar week');
+    assert.strictEqual(events[0].startDate, journey.startDate);
+    assert.strictEqual(events[0].endDate, journey.endDate);
+    journey.days.forEach((day, index) => {
+      const date = context.shiftDateByDays(journey.startDate, index);
+      const daily = context.getEventsForDate(date).find(event => event.journeyId === journey.id);
+      assert.strictEqual(daily.journeyDay, index, 'Date dialogs must preserve the daily journey destination');
+      assert.strictEqual(daily.startDate, date);
+      assert.strictEqual(daily.endDate, date);
+      assert(daily.title.includes(day.title), 'Date dialogs must preserve each day\'s itinerary');
+    });
+  }
 
   const years = context.window.BUNDLED_HEBCAL_DATA.years;
   assert.strictEqual(context.window.BUNDLED_HEBCAL_DATA.calendarStandard, 'israel', 'Bundled calendar must use Israel observance');
@@ -137,6 +169,19 @@ function main() {
     }
   }
   assert.strictEqual(matchingPeriod('Chanukah', '2027-12-25').endDate, '2028-01-01', 'Hanukkah must span Gregorian years correctly');
+  const decemberWeeks = context.getCalendarMonthWeeks(2026, 11);
+  const hanukkahSegments = decemberWeeks.flatMap(week =>
+    context.getCalendarWeekFestivals(week, calendar)
+      .filter(period => period.key === 'Chanukah')
+      .map(period => Array.from(week).filter(date => date >= period.startDate && date <= period.endDate)));
+  assert.deepStrictEqual(Array.from(hanukkahSegments, segment => Array.from(segment)), [
+    ['2026-12-05'],
+    ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12']
+  ], 'Hanukkah must continue across the week boundary without extra or missing dates');
+  assert.deepStrictEqual(Array.from(context.getCalendarWeekFestivals([], calendar)), []);
+  const pesachWeek = context.getCalendarMonthWeeks(2027, 3).find(week => week.includes('2027-04-23'));
+  assert.deepStrictEqual(Array.from(context.getCalendarWeekFestivals(pesachWeek, calendar), period => period.key),
+    ['Pesach', 'Chag HaMatzot', 'Firstfruits'], 'Overlapping festivals must keep separate ranges');
   assert.strictEqual(context.formatFestivalPeriod(matchingPeriod('Chanukah', '2027-12-25')), '2027. 12. 24. 일몰 ~ 2028. 1. 1. 밤');
   assert.strictEqual(context.formatFestivalPeriod(matchingPeriod('Pesach', '2027-04-22')), '2027. 4. 21. 일몰 ~ 4. 28. 밤');
   assert.strictEqual(context.formatFestivalPeriod(matchingPeriod('Shavuot', '2027-06-11')), '2027. 6. 10. 일몰 ~ 6. 11. 밤');

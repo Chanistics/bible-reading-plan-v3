@@ -1,7 +1,7 @@
 [
   "./",
   "./index.html",
-  "./style.css?v=61",
+  "./style.css?v=66",
   "./branding.css?v=1",
   "./bible-data.js?v=2",
   "./parasha-data.js",
@@ -18,7 +18,7 @@
   "./original-data/hebrew-lexicon.js",
   "./original-data/greek-lexicon.js",
   "./original-data/kjv1769-strong/index.js",
-  "./app.js?v=71",
+  "./app.js?v=76",
   "./app-update.js?v=3",
   "./manifest.json?v=2",
   "./prayer-journey.css?v=1",

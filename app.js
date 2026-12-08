@@ -295,7 +295,18 @@ function getEventsForWeek(weekDateStrs) {
 
   const firstVisibleDate = visibleDates[0];
   const lastVisibleDate = visibleDates[visibleDates.length - 1];
-  return [...(appState.events || []), ...getCommunityJourneyEvents()]
+  // Calendar bars span the whole journey; date dialogs keep the daily itinerary.
+  const journeyEvents = (window.PRAYER_JOURNEYS || [])
+    .filter(journey => journey.startDate && journey.endDate)
+    .map(journey => ({
+      id: `journey-${journey.id}`,
+      journeyId: journey.id,
+      title: `${journey.location} 기도여정`,
+      startDate: journey.startDate,
+      endDate: journey.endDate,
+      color: 'green'
+    }));
+  return [...(appState.events || []), ...journeyEvents]
     .filter(evt => evt.startDate <= lastVisibleDate && evt.endDate >= firstVisibleDate)
     .sort((a, b) => {
       if (a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
@@ -304,11 +315,24 @@ function getEventsForWeek(weekDateStrs) {
     });
 }
 
+function getCalendarWeekFestivals(weekDateStrs, plan = weeklyBasePlan || currentPlan || buildBundledCalendarPlanIndex()) {
+  const dates = weekDateStrs.filter(Boolean);
+  if (!dates.length) return [];
+  return getFestivalPeriods(plan)
+    .filter(period => period.startDate <= dates[dates.length - 1] && period.endDate >= dates[0])
+    .map(period => ({
+      ...period,
+      kind: 'festival',
+      title: period.name.replace(/\s*\(.*\)$/, '')
+    }));
+}
+
 function buildCalendarWeekEventBars(weekDateStrs, weekGridRow) {
   const bars = [];
   const slotUsage = [];
 
-  getEventsForWeek(weekDateStrs).forEach(evt => {
+  // Festivals and personal events share lanes so their date spans never overlap.
+  [...getCalendarWeekFestivals(weekDateStrs), ...getEventsForWeek(weekDateStrs)].forEach(evt => {
     const visibleCols = weekDateStrs
       .map((dateStr, col) => (dateStr && dateStr >= evt.startDate && dateStr <= evt.endDate ? col : null))
       .filter(col => col !== null);
@@ -326,12 +350,20 @@ function buildCalendarWeekEventBars(weekDateStrs, weekGridRow) {
     const firstVisibleCol = visibleCols[0];
     const lastVisibleCol = visibleCols[visibleCols.length - 1];
     const bar = document.createElement('div');
-    const colorClass = evt.color ? `color-${evt.color}` : 'color-gold';
+    const colorClass = evt.kind === 'festival' ? 'calendar-row-festival' : `color-${evt.color || 'gold'}`;
     bar.className = `calendar-row-event ${colorClass}`;
+    bar.classList.toggle('is-multiday', evt.startDate !== evt.endDate);
+    bar.dataset.startDate = evt.startDate;
+    bar.dataset.endDate = evt.endDate;
     bar.textContent = evt.title;
     bar.title = evt.title;
+    if (evt.kind === 'festival') {
+      bar.dataset.festivalKey = evt.key;
+      bar.title = `${evt.name} · ${formatFestivalPeriod(evt)}`;
+    }
     bar.style.gridColumn = `${firstVisibleCol + 1} / ${lastVisibleCol + 2}`;
     bar.style.gridRow = `${weekGridRow}`;
+    bar.style.setProperty('--calendar-mobile-row', weekGridRow * 2 - 1);
     bar.style.setProperty('--event-slot', resolvedSlot);
 
     if (weekDateStrs[firstVisibleCol] > evt.startDate) {
@@ -1222,6 +1254,13 @@ function setupTabs() {
       calendarCurrentDate.setUTCMonth(calendarCurrentDate.getUTCMonth() + 1);
       renderCalendar();
     }
+  });
+
+  document.getElementById('btn-cal-today').addEventListener('click', () => {
+    const today = getTodayStr();
+    calendarCurrentDate = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    if (currentPlan[today]) activeDateStr = today;
+    renderDashboard();
   });
 
   // 설정 저장 버튼
@@ -2311,6 +2350,15 @@ function getCalendarParashaDisplayParts(name) {
   return doublePortion ? [...doublePortion] : [cleanName];
 }
 
+function getCalendarMonthWeeks(year, month) {
+  const firstDay = new Date(Date.UTC(year, month, 1));
+  const dayCount = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const weekCount = Math.ceil((firstDay.getUTCDay() + dayCount) / 7);
+  const startDate = shiftDateByDays(firstDay.toISOString().slice(0, 10), -firstDay.getUTCDay());
+  return Array.from({ length: weekCount }, (_, week) =>
+    Array.from({ length: 7 }, (_, day) => shiftDateByDays(startDate, week * 7 + day)));
+}
+
 // 대시보드 캘린더 렌더링
 function renderCalendar() {
   if (!calendarCurrentDate) {
@@ -2326,50 +2374,27 @@ function renderCalendar() {
   const gridCells = document.getElementById('calendar-grid-cells');
   gridCells.innerHTML = '';
   
-  const firstDay = new Date(Date.UTC(year, month, 1));
-  const startDayOfWeek = firstDay.getUTCDay();
-  const numDays = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  
   const todayStr = getTodayStr();
-  let d = 1;
-  let weekGridRow = 1;
-  
-  // 8열 그리드 구현을 위해 주별로 루프를 돕니다. (일~토 + 토라포션)
-  while (d <= numDays) {
+  const visibleMonth = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  // Keep complete Sunday-to-Saturday rows, including adjacent-month dates.
+  getCalendarMonthWeeks(year, month).forEach((weekDateStrs, weekIndex) => {
+    const weekGridRow = weekIndex + 1;
     let weekParasha = null;
     let weekParashaFull = null;
     const weekCells = [];
-    const weekDateStrs = [];
-    
-    // 일(0)부터 토(6)까지 7일 분량의 셀 생성
-    for (let col = 0; col < 7; col++) {
-      if (d === 1 && col < startDayOfWeek) {
-        // 첫 주의 시작일 이전 공백 셀
-        const emptyCell = document.createElement('div');
-        emptyCell.className = 'calendar-cell empty';
-        emptyCell.style.gridColumn = String(col + 1);
-        emptyCell.style.gridRow = String(weekGridRow);
-        weekCells.push(emptyCell);
-        weekDateStrs.push(null);
-      } else if (d > numDays) {
-        // 마지막 주의 종료일 이후 공백 셀
-        const emptyCell = document.createElement('div');
-        emptyCell.className = 'calendar-cell empty';
-        emptyCell.style.gridColumn = String(col + 1);
-        emptyCell.style.gridRow = String(weekGridRow);
-        weekCells.push(emptyCell);
-        weekDateStrs.push(null);
-      } else {
-        // 정상 날짜 셀 생성
-        const dayStr = String(d).padStart(2, '0');
-        const monthStr = String(month + 1).padStart(2, '0');
-        const dateStr = `${year}-${monthStr}-${dayStr}`;
-        weekDateStrs.push(dateStr);
-        
-        const cell = document.createElement('div');
+    weekDateStrs.forEach((dateStr, col) => {
+        const date = new Date(`${dateStr}T00:00:00Z`);
+        const day = date.getUTCDate();
+        const outsideMonth = !dateStr.startsWith(visibleMonth);
+        const cell = document.createElement('button');
+        cell.type = 'button';
         cell.className = 'calendar-cell';
+        if (outsideMonth) cell.classList.add('outside-month');
+        if (col === 0 || col === 6) cell.classList.add('weekend');
         cell.style.gridColumn = String(col + 1);
         cell.style.gridRow = String(weekGridRow);
+        cell.style.setProperty('--calendar-mobile-row', weekGridRow * 2 - 1);
         
         const dayPlan = getCalendarDayPlan(dateStr);
         const readingStatus = getCalendarReadingStatus(dateStr, dayPlan, appState.progress[dateStr] || {}, todayStr);
@@ -2385,20 +2410,24 @@ function renderCalendar() {
         
         if (readingStatus) cell.classList.add(readingStatus);
         const readingStatusLabel = { completed: '통독 완료', incomplete: '통독 미완료', upcoming: '통독 예정' }[readingStatus];
-        if (readingStatusLabel) {
-          cell.title = `${month + 1}월 ${d}일 · ${readingStatusLabel}`;
-          cell.setAttribute('aria-label', cell.title);
+        const holidayLabel = holidayRules.map(rule => rule.name).join(' · ');
+        cell.title = `${date.getUTCMonth() + 1}월 ${day}일${readingStatusLabel ? ` · ${readingStatusLabel}` : ''}${holidayLabel ? ` · ${holidayLabel}` : ''}`;
+        cell.setAttribute('aria-label', `${cell.title} · 일정 보기`);
+        if (dateStr === todayStr) {
+          cell.classList.add('today-highlight');
+          cell.setAttribute('aria-current', 'date');
         }
-        if (dateStr === todayStr) cell.classList.add('today-highlight');
         if (dateStr === activeDateStr) cell.classList.add('active-highlight');
         
         const hebDate = getHebrewDateNatively(dateStr);
+        const hebrewMonthLabel = Number(hebDate.hd) === 1
+          ? `<span class="calendar-hebrew-month">${escapeHtml(hebDate.hm)}</span>` : '';
         cell.dataset.dateStr = dateStr;
+        cell.setAttribute('aria-label', `${cell.title} · 히브리력 ${hebDate.hm} ${hebDate.hd}일 · 일정 보기`);
         
         cell.innerHTML = `
-          <span class="calendar-cell-greg">${d}</span>
-          ${holidayRules.map(rule => `<span class="calendar-cell-holiday" title="${escapeHtml(rule.name)}">${escapeHtml(rule.shortName || rule.name.replace(/\s*\(.*\)$/, ''))}</span>`).join('')}
-          <span class="calendar-cell-heb">${hebDate.hd || ''}</span>
+          <span class="calendar-cell-greg">${outsideMonth && (col === 0 || day === 1) ? `<span class="calendar-adjacent-month">${date.getUTCMonth() + 1}월</span> ` : ''}${day}</span>
+          <span class="calendar-cell-heb" title="${escapeHtml(`히브리력 ${hebDate.hm} ${hebDate.hd}, ${hebDate.hy}`)}">${hebrewMonthLabel}<span>${escapeHtml(hebDate.hd || '')}</span></span>
         `;
         
         // 클릭 시 날짜 선택 및 팝업 모달창 띄우기
@@ -2415,9 +2444,7 @@ function renderCalendar() {
         });
         
         weekCells.push(cell);
-        d++;
-      }
-    }
+    });
     
     // 7일 분량의 셀을 그리드에 순서대로 삽입
     weekCells.forEach(c => gridCells.appendChild(c));
@@ -2428,6 +2455,7 @@ function renderCalendar() {
     torahCell.className = 'calendar-cell torah-column-cell';
     torahCell.style.gridColumn = '8';
     torahCell.style.gridRow = String(weekGridRow);
+    torahCell.style.setProperty('--calendar-mobile-row', weekGridRow * 2);
     if (weekParasha) {
       const parashaLabel = document.createElement('span');
       const displayParts = getCalendarParashaDisplayParts(weekParasha);
@@ -2446,6 +2474,17 @@ function renderCalendar() {
     torahCell.disabled = !weekDate;
     torahCell.dataset.weekDate = weekDate || '';
     const weekRange = weekDate ? formatPlanDateRange(getWeekDates(weekDate).filter(date => getCalendarDayPlan(date))) : '';
+    const rangeLabel = document.createElement('span');
+    rangeLabel.className = 'calendar-week-range';
+    const rangeStart = new Date(`${weekDateStrs[0]}T00:00:00Z`);
+    const rangeEnd = new Date(`${weekDateStrs[6]}T00:00:00Z`);
+    const endMonth = rangeStart.getUTCMonth() === rangeEnd.getUTCMonth() ? '' : `${rangeEnd.getUTCMonth() + 1}.`;
+    rangeLabel.textContent = `${rangeStart.getUTCMonth() + 1}.${rangeStart.getUTCDate()} ~ ${endMonth}${rangeEnd.getUTCDate()}`;
+    torahCell.prepend(rangeLabel);
+    const torahLabel = document.createElement('span');
+    torahLabel.className = 'calendar-torah-label';
+    torahLabel.textContent = '토라포션';
+    torahCell.prepend(torahLabel);
     torahCell.title = weekDate ? `${weekParashaFull || '절기 주간'} · ${weekRange} · 주간 보기로 이동` : '통독 일정 없음';
     torahCell.setAttribute('aria-label', torahCell.title);
     torahCell.addEventListener('click', () => openCalendarWeek(weekDate));
@@ -2461,8 +2500,7 @@ function renderCalendar() {
       });
       gridCells.appendChild(bar);
     });
-    weekGridRow++;
-  }
+  });
 }
 
 function openParashaDetailModal(weekDateStrs, weekParashaName, initialTab = 'overview') {

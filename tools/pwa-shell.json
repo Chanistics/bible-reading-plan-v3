@@ -1,7 +1,7 @@
 [
   "./",
   "./index.html",
-  "./app-boot.js?v=2",
+  "./app-boot.js?v=3",
   "./style.css?v=71",
   "./branding.css?v=1",
   "./bible-data.js?v=2",

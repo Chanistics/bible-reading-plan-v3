@@ -46,24 +46,27 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
     await test.api.finish();
     assert.equal(test.timers.size, 0);
   }
-  const normal = fixture();
-  assert(normal.classes.has('app-booting'));
-  const ready = normal.api.ready();
-  await normal.advance(32);
-  assert.equal(await ready, true);
-  const finished = normal.api.finish();
-  assert.equal(normal.api.finish(), finished, 'Concurrent finish calls share one transition');
-  await normal.advance(699);
-  assert(!normal.classes.has('app-revealing'));
-  await normal.advance(1);
-  assert(normal.classes.has('app-revealing'));
-  await normal.advance(280);
-  await finished;
-  assert.equal(normal.classes.size, 0);
-  assert.equal(normal.attributes['aria-hidden'], 'true');
-  assert.equal(normal.timers.size, 0);
+  for (const options of [{}, { installed: true }, { ios: true }]) {
+    const normal = fixture(options);
+    assert(normal.classes.has('app-booting'));
+    const ready = normal.api.ready();
+    await normal.advance(32);
+    assert.equal(await ready, true, 'Every launch mode shows the decoded P274 logo');
+    const finished = normal.api.finish();
+    assert.equal(normal.api.finish(), finished, 'Concurrent finish calls share one transition');
+    await normal.advance(1499);
+    assert(!normal.classes.has('app-revealing'), 'Keep the logo visible for 1.5 seconds before fading');
+    await normal.advance(1);
+    assert(normal.classes.has('app-revealing'));
+    await normal.advance(280);
+    await finished;
+    assert.equal(normal.classes.size, 0);
+    assert.equal(normal.attributes['aria-hidden'], 'true');
+    assert.equal(normal.timers.size, 0);
+  }
 
-  for (const options of [{ reduced: true }, { visible: false }, { failed: true }, { decode: 'error' }, { decode: 'pending' }]) {
+  for (const options of [{ reduced: true }, { visible: false }, { failed: true }, { decode: 'error' }, { decode: 'pending' },
+    { installed: true, decode: 'pending' }, { installed: true, decode: 'error' }]) {
     const test = fixture(options);
     const done = test.api.finish({ failed: Boolean(options.failed) });
     await test.advance(options.decode === 'pending' ? 1500 : 32);
@@ -77,17 +80,8 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
   assert.equal(restored.classes.size, 0, 'Missing application script cannot leave a permanent overlay');
   await restored.api.finish();
   assert.equal(restored.timers.size, 0);
-  for (const options of [{ installed: true }, { ios: true }, { installed: true, decode: 'pending' }, { installed: true, decode: 'error' }]) {
-    const test = fixture(options);
-    assert(test.classes.has('app-native-launch'));
-    assert(test.classes.has('app-booting'), 'Keep unfinished app content hidden during installed launches');
-    assert.equal(await test.api.ready(), false, 'Installed launches must not wait for or display a second logo');
-    await test.api.finish();
-    assert.equal(test.classes.size, 0, 'Installed apps reveal the dashboard without decorative delays');
-    assert.equal(test.timers.size, 0);
-  }
   const installedFallback = fixture({ installed: true });
   await installedFallback.advance(10000);
   assert.equal(installedFallback.classes.size, 0, 'Installed launch still recovers from missing application code');
-  console.log('Boot checks passed: browser logo/fade, installed launch without repeated logo or delay, iOS standalone, reduced motion, failed/slow images, initialization failure and timeout recovery.');
+  console.log('Boot checks passed: green P274 logo with 1.5-second hold and single fade in browser/installed/iOS modes, reduced motion, failed/slow images, initialization failure and timeout recovery.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

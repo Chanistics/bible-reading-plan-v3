@@ -5865,19 +5865,32 @@ body.light-mode .calendar-workspace .calendar-cell-parasha {
   .calendar-workspace #calendar-grid-cells { grid-auto-rows: auto; --calendar-event-top: 57px; --calendar-event-step: 21px; }
   .calendar-workspace #calendar-grid-cells .calendar-cell { min-height: 96px; padding: 3px 3px 5px; }
   .calendar-workspace #calendar-grid-cells .has-calendar-events { min-height: max(96px, calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-event-lanes) + 8px)); }
-  .calendar-workspace #calendar-grid-cells .calendar-cell,
-  .calendar-workspace #calendar-grid-cells .calendar-row-event { grid-row: var(--calendar-mobile-row) !important; }
   .calendar-workspace #calendar-grid-cells .calendar-cell-greg { font-size: 15px; min-width: 24px; line-height: 24px; margin: 0; padding: 0 2px; }
   .calendar-workspace #calendar-grid-cells .calendar-cell-heb { font-size: 9px; }
   .calendar-workspace #calendar-grid-cells .torah-column-cell {
     grid-column: 1 / -1 !important;
-    min-height: 40px;
-    padding: 7px 8px;
+    align-self: end;
+    z-index: 5;
+    min-height: 44px;
+    margin: calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-week-event-lanes, 0) + 4px) 3px 2px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
+    gap: 4px 8px;
   }
+  .calendar-workspace #calendar-grid-cells .torah-column-cell::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0;
+    border-radius: 4px;
+    background: var(--calendar-muted-surface);
+    pointer-events: none;
+  }
+  .calendar-workspace #calendar-grid-cells .torah-column-cell > span { position: relative; }
   .calendar-workspace .calendar-torah-label { display: inline; font-size: 11px; color: var(--calendar-muted); }
   .calendar-workspace .calendar-week-range { flex: none; }
   .calendar-workspace .calendar-cell-parasha {

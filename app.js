@@ -363,7 +363,6 @@ function buildCalendarWeekEventBars(weekDateStrs, weekGridRow) {
     }
     bar.style.gridColumn = `${firstVisibleCol + 1} / ${lastVisibleCol + 2}`;
     bar.style.gridRow = `${weekGridRow}`;
-    bar.style.setProperty('--calendar-mobile-row', weekGridRow * 2 - 1);
     bar.style.setProperty('--event-slot', resolvedSlot);
 
     if (weekDateStrs[firstVisibleCol] > evt.startDate) {
@@ -2401,7 +2400,6 @@ function renderCalendar() {
         if (col === 0 || col === 6) cell.classList.add('weekend');
         cell.style.gridColumn = String(col + 1);
         cell.style.gridRow = String(weekGridRow);
-        cell.style.setProperty('--calendar-mobile-row', weekGridRow * 2 - 1);
         
         const dayPlan = getCalendarDayPlan(dateStr);
         const readingStatus = getCalendarReadingStatus(dateStr, dayPlan, appState.progress[dateStr] || {}, todayStr);
@@ -2464,7 +2462,6 @@ function renderCalendar() {
     torahCell.className = 'calendar-cell torah-column-cell';
     torahCell.style.gridColumn = '8';
     torahCell.style.gridRow = String(weekGridRow);
-    torahCell.style.setProperty('--calendar-mobile-row', weekGridRow * 2);
     if (weekParasha) {
       const parashaLabel = document.createElement('span');
       const displayParts = getCalendarParashaDisplayParts(weekParasha);
@@ -2499,6 +2496,9 @@ function renderCalendar() {
     torahCell.addEventListener('click', () => openCalendarWeek(weekDate));
     gridCells.appendChild(torahCell);
     const eventBars = buildCalendarWeekEventBars(weekDateStrs, weekGridRow);
+    // The mobile Torah button reserves space below every event lane in this week.
+    torahCell.style.setProperty('--calendar-week-event-lanes', eventBars.reduce((count, bar) =>
+      Math.max(count, Number(bar.style.getPropertyValue('--event-slot')) + 1), 0));
     eventBars.forEach(bar => {
       const laneCount = Number(bar.style.getPropertyValue('--event-slot')) + 1;
       const [start, end] = bar.style.gridColumn.split('/').map(Number);

@@ -12,7 +12,7 @@
   function dismiss() {
     closed = true;
     clearTimeout(fallback);
-    classes.remove('app-booting', 'app-revealing');
+    classes.remove('app-booting', 'app-revealing', 'app-boot-android');
     document.getElementById('app-boot-screen')?.setAttribute('aria-hidden', 'true');
   }
 
@@ -66,6 +66,9 @@
   } catch (_) { /* The welcome screen remains available if storage is unavailable. */ }
   try { started = started || sessionStorage.getItem('returnToBibleReader') === '1'; } catch (_) { /* Optional reader restore. */ }
   if (started) {
+    // Match the smaller Android launch artwork before the first browser paint.
+    const android = window.navigator?.userAgentData?.platform === 'Android' || /Android/i.test(window.navigator?.userAgent || '');
+    if (android && window.matchMedia?.('(display-mode: standalone)').matches) classes.add('app-boot-android');
     classes.add('app-booting');
     fallback = setTimeout(dismiss, 10000);
   }

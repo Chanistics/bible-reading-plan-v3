@@ -1,8 +1,8 @@
 [
   "./",
   "./index.html",
-  "./app-boot.js?v=3",
-  "./style.css?v=71",
+  "./app-boot.js?v=4",
+  "./style.css?v=72",
   "./branding.css?v=1",
   "./bible-data.js?v=2",
   "./parasha-data.js",

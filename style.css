@@ -5693,8 +5693,8 @@ body.light-mode .calendar-workspace .calendar-reading-legend {
   transition: none;
 }
 
-.calendar-workspace #calendar-grid-cells .calendar-cell.today-highlight.completed { background: var(--reading-completed-bg); }
-.calendar-workspace #calendar-grid-cells .calendar-cell.today-highlight.incomplete { background: var(--reading-incomplete-bg); }
+.calendar-workspace #calendar-grid-cells .calendar-cell.completed { background: var(--reading-completed-bg); }
+.calendar-workspace #calendar-grid-cells .calendar-cell.incomplete { background: var(--reading-incomplete-bg); }
 .calendar-workspace #calendar-grid-cells .calendar-cell:hover { outline: 1px solid var(--calendar-muted); outline-offset: -1px; }
 .calendar-workspace #calendar-grid-cells .calendar-cell.active-highlight,
 .calendar-workspace #calendar-grid-cells .calendar-cell:focus-visible { outline: 2px solid var(--calendar-ink); outline-offset: -2px; }

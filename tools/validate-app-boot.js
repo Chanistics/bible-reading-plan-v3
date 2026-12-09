@@ -5,13 +5,13 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../app-boot.js'), 'utf8');
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 
-function fixture({ state = { hasEntered: true }, restore = false, reduced = false, decode = 'success', visible = true, installed = false, ios = false } = {}) {
+function fixture({ state = { hasEntered: true }, restore = false, reduced = false, decode = 'success', visible = true, installed = false, ios = false, android = false, platform = '' } = {}) {
   let now = 0, id = 0;
   const timers = new Map(), classes = new Set(), attributes = {};
   const schedule = (fn, ms) => { timers.set(++id, { fn, at: now + ms }); return id; };
   const logo = { complete: decode === 'success', naturalWidth: decode === 'success' ? 1024 : 0,
     decode: () => decode === 'pending' ? new Promise(() => {}) : decode === 'error' ? Promise.reject(new Error('Image failed')) : Promise.resolve() };
-  const context = { window: { navigator: { standalone: ios },
+  const context = { window: { navigator: { standalone: ios, userAgent: android ? 'Mozilla/5.0 (Linux; Android 16)' : '', userAgentData: { platform } },
     matchMedia: query => ({ matches: query === '(display-mode: standalone)' ? installed : reduced }) },
     document: { visibilityState: visible ? 'visible' : 'hidden',
       documentElement: { classList: { add: (...keys) => keys.forEach(key => classes.add(key)), remove: (...keys) => keys.forEach(key => classes.delete(key)) } },
@@ -46,9 +46,12 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
     await test.api.finish();
     assert.equal(test.timers.size, 0);
   }
-  for (const options of [{}, { installed: true }, { ios: true }]) {
+  for (const options of [{}, { installed: true }, { ios: true }, { android: true },
+    { installed: true, android: true }, { installed: true, platform: 'Android' }]) {
     const normal = fixture(options);
     assert(normal.classes.has('app-booting'));
+    assert.equal(normal.classes.has('app-boot-android'), Boolean(options.installed && (options.android || options.platform === 'Android')),
+      'Only installed Android apps use the native-sized artwork');
     const ready = normal.api.ready();
     await normal.advance(32);
     assert.equal(await ready, true, 'Every launch mode shows the decoded P274 logo');
@@ -66,7 +69,7 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
   }
 
   for (const options of [{ reduced: true }, { visible: false }, { failed: true }, { decode: 'error' }, { decode: 'pending' },
-    { installed: true, decode: 'pending' }, { installed: true, decode: 'error' }]) {
+    { installed: true, android: true, decode: 'pending' }, { installed: true, android: true, decode: 'error' }]) {
     const test = fixture(options);
     const done = test.api.finish({ failed: Boolean(options.failed) });
     await test.advance(options.decode === 'pending' ? 1500 : 32);
@@ -80,7 +83,7 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
   assert.equal(restored.classes.size, 0, 'Missing application script cannot leave a permanent overlay');
   await restored.api.finish();
   assert.equal(restored.timers.size, 0);
-  const installedFallback = fixture({ installed: true });
+  const installedFallback = fixture({ installed: true, android: true });
   await installedFallback.advance(10000);
   assert.equal(installedFallback.classes.size, 0, 'Installed launch still recovers from missing application code');
   console.log('Boot checks passed: green P274 logo with 1.5-second hold and single fade in browser/installed/iOS modes, reduced motion, failed/slow images, initialization failure and timeout recovery.');

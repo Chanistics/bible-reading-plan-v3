@@ -60,8 +60,8 @@ assert(!read('style.css').includes("url('hero.png')"));
 const bootIcon = manifest.icons.find(icon => icon.sizes === '1024x1024' && icon.purpose === 'any');
 assert(html.includes(`<link rel="preload" as="image" href="${bootIcon.src}" fetchpriority="high">`));
 assert(html.includes(`<img id="app-boot-logo" src="${bootIcon.src}"`), 'Boot artwork always uses the full-resolution asset');
-assert(html.includes('<script src="app-boot.js?v=3"></script>'));
-assert(release.assets.some(asset => asset.url === './app-boot.js?v=3'));
+assert(html.includes('<script src="app-boot.js?v=4"></script>'));
+assert(release.assets.some(asset => asset.url === './app-boot.js?v=4'));
 assert(!html.includes('app-native-launch'), 'Installed apps must show the same green P274 artwork');
 assert(html.includes('prefers-reduced-motion: reduce'));
 (async () => {

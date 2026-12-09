@@ -2422,7 +2422,6 @@ function renderCalendar() {
           cell.classList.add('today-highlight');
           cell.setAttribute('aria-current', 'date');
         }
-        if (dateStr === activeDateStr) cell.classList.add('active-highlight');
         
         const hebDate = getHebrewDateNatively(dateStr);
         const hebrewLabel = shouldShowCalendarHebrewDate(hebDate, holidayRules)
@@ -2433,16 +2432,13 @@ function renderCalendar() {
         cell.innerHTML = `
           <span class="calendar-cell-date">
             ${hebrewLabel}
-            <span class="calendar-cell-greg">${outsideMonth && (col === 0 || day === 1) ? `<span class="calendar-adjacent-month">${date.getUTCMonth() + 1}월</span> ` : ''}${day}</span>
+            <span class="calendar-cell-greg">${outsideMonth && (col === 0 || day === 1) ? `<span class="calendar-adjacent-month">${date.getUTCMonth() + 1}월</span> ` : ''}<span class="calendar-day-number">${day}</span></span>
           </span>
         `;
         
         // 클릭 시 날짜 선택 및 팝업 모달창 띄우기
         const cellDateStr = dateStr;
         cell.addEventListener('click', () => {
-          document.querySelectorAll('.calendar-cell').forEach(c => c.classList.remove('active-highlight'));
-          cell.classList.add('active-highlight');
-
           if (currentPlan[cellDateStr]) {
             activeDateStr = cellDateStr;
             renderDashboard();

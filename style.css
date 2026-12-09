@@ -1125,15 +1125,6 @@ body.light-mode .rd-tag {
   cursor: default;
 }
 
-.calendar-cell.today-highlight {
-  border: 2px solid var(--gold);
-}
-
-.calendar-cell.active-highlight {
-  background: rgba(240, 180, 41, 0.08);
-  border-color: var(--gold);
-}
-
 .calendar-cell.completed {
   background: rgba(63, 185, 80, 0.12);
   border-color: rgba(63, 185, 80, 0.3);
@@ -3123,16 +3114,6 @@ body::selection {
 .calendar-cell:hover {
   background: rgba(238,232,216,0.045);
   border-color: var(--border-active);
-}
-
-.calendar-cell.today-highlight {
-  border: 1px solid var(--gold);
-  box-shadow: inset 0 0 0 1px var(--gold);
-}
-
-.calendar-cell.active-highlight {
-  background: rgba(216,189,120,0.08);
-  border-color: rgba(216,189,120,0.62);
 }
 
 .calendar-cell.completed {
@@ -5493,7 +5474,7 @@ body.light-mode .weekly-workspace .sched-reading.type-nt .sched-reading-label { 
   }
 }
 
-/* Completion fills remain visible under today's and the selected day's outline. */
+/* Completion fills are independent of date navigation. */
 #calendar-grid-cells,
 .calendar-reading-legend {
   --reading-completed-bg: #24452f;
@@ -5520,10 +5501,6 @@ body.light-mode .calendar-reading-legend {
 .calendar-reading-legend .incomplete {
   background: var(--reading-incomplete-bg);
   border-color: var(--reading-incomplete-border);
-}
-
-#calendar-grid-cells .calendar-cell.active-highlight {
-  box-shadow: inset 0 0 0 2px var(--gold);
 }
 
 #calendar-grid-cells .calendar-cell-holiday {
@@ -5695,9 +5672,9 @@ body.light-mode .calendar-workspace .calendar-reading-legend {
 
 .calendar-workspace #calendar-grid-cells .calendar-cell.completed { background: var(--reading-completed-bg); }
 .calendar-workspace #calendar-grid-cells .calendar-cell.incomplete { background: var(--reading-incomplete-bg); }
-.calendar-workspace #calendar-grid-cells .calendar-cell:hover { outline: 1px solid var(--calendar-muted); outline-offset: -1px; }
-.calendar-workspace #calendar-grid-cells .calendar-cell.active-highlight,
-.calendar-workspace #calendar-grid-cells .calendar-cell:focus-visible { outline: 2px solid var(--calendar-ink); outline-offset: -2px; }
+.calendar-workspace #calendar-grid-cells .calendar-cell[data-date-str]:focus { outline: none; }
+.calendar-workspace #calendar-grid-cells .calendar-cell:focus-visible .calendar-day-number { outline: 2px solid var(--calendar-ink); outline-offset: 2px; }
+.calendar-workspace #calendar-grid-cells .torah-column-cell:focus-visible { outline: 2px solid var(--calendar-ink); outline-offset: -2px; }
 
 .calendar-workspace .calendar-cell-date {
   display: flex;
@@ -5733,9 +5710,18 @@ body.light-mode .calendar-workspace .calendar-reading-legend {
 }
 
 .calendar-adjacent-month { font-size: 11px; }
-.calendar-workspace #calendar-grid-cells .today-highlight .calendar-cell-greg {
-  background: transparent;
-  color: var(--calendar-ink);
+.calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  vertical-align: top;
+}
+.calendar-workspace #calendar-grid-cells .today-highlight .calendar-day-number {
+  background: var(--calendar-ink);
+  color: var(--calendar-surface);
   font-weight: 700;
 }
 
@@ -5866,6 +5852,7 @@ body.light-mode .calendar-workspace .calendar-cell-parasha {
   .calendar-workspace #calendar-grid-cells .calendar-cell { min-height: 96px; padding: 3px 3px 5px; }
   .calendar-workspace #calendar-grid-cells .has-calendar-events { min-height: max(96px, calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-event-lanes) + 8px)); }
   .calendar-workspace #calendar-grid-cells .calendar-cell-greg { font-size: 15px; min-width: 24px; line-height: 24px; margin: 0; padding: 0 2px; }
+  .calendar-day-number { width: 24px; height: 24px; }
   .calendar-workspace #calendar-grid-cells .calendar-cell-heb { font-size: 9px; }
   .calendar-workspace #calendar-grid-cells .torah-column-cell {
     grid-column: 1 / -1 !important;

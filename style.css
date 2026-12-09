@@ -5710,13 +5710,19 @@ body.light-mode .calendar-workspace .calendar-reading-legend {
   gap: 2px;
 }
 
+.calendar-workspace .calendar-cell-date:not(:has(.calendar-cell-heb))::before {
+  content: '';
+  height: 11px;
+  flex: none;
+}
+
 .calendar-workspace #calendar-grid-cells .calendar-cell-greg {
   display: block;
   align-self: flex-end;
   flex: none;
   min-width: 25px;
   line-height: 26px;
-  margin: auto 0 0;
+  margin: 0;
   padding: 0 3px;
   color: var(--calendar-ink);
   font-family: inherit;
@@ -5861,7 +5867,7 @@ body.light-mode .calendar-workspace .calendar-cell-parasha {
   .calendar-workspace #calendar-grid-cells .has-calendar-events { min-height: max(96px, calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-event-lanes) + 8px)); }
   .calendar-workspace #calendar-grid-cells .calendar-cell,
   .calendar-workspace #calendar-grid-cells .calendar-row-event { grid-row: var(--calendar-mobile-row) !important; }
-  .calendar-workspace #calendar-grid-cells .calendar-cell-greg { font-size: 15px; min-width: 24px; line-height: 24px; margin: auto 0 0; padding: 0 2px; }
+  .calendar-workspace #calendar-grid-cells .calendar-cell-greg { font-size: 15px; min-width: 24px; line-height: 24px; margin: 0; padding: 0 2px; }
   .calendar-workspace #calendar-grid-cells .calendar-cell-heb { font-size: 9px; }
   .calendar-workspace #calendar-grid-cells .torah-column-cell {
     grid-column: 1 / -1 !important;

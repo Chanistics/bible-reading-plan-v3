@@ -5,13 +5,14 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../app-boot.js'), 'utf8');
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 
-function fixture({ state = { hasEntered: true }, restore = false, reduced = false, decode = 'success', visible = true } = {}) {
+function fixture({ state = { hasEntered: true }, restore = false, reduced = false, decode = 'success', visible = true, installed = false, ios = false } = {}) {
   let now = 0, id = 0;
   const timers = new Map(), classes = new Set(), attributes = {};
   const schedule = (fn, ms) => { timers.set(++id, { fn, at: now + ms }); return id; };
   const logo = { complete: decode === 'success', naturalWidth: decode === 'success' ? 1024 : 0,
     decode: () => decode === 'pending' ? new Promise(() => {}) : decode === 'error' ? Promise.reject(new Error('Image failed')) : Promise.resolve() };
-  const context = { window: { matchMedia: () => ({ matches: reduced }) },
+  const context = { window: { navigator: { standalone: ios },
+    matchMedia: query => ({ matches: query === '(display-mode: standalone)' ? installed : reduced }) },
     document: { visibilityState: visible ? 'visible' : 'hidden',
       documentElement: { classList: { add: (...keys) => keys.forEach(key => classes.add(key)), remove: (...keys) => keys.forEach(key => classes.delete(key)) } },
       getElementById: name => name === 'app-boot-logo' ? logo : { setAttribute: (key, value) => { attributes[key] = value; } } },
@@ -76,5 +77,17 @@ function fixture({ state = { hasEntered: true }, restore = false, reduced = fals
   assert.equal(restored.classes.size, 0, 'Missing application script cannot leave a permanent overlay');
   await restored.api.finish();
   assert.equal(restored.timers.size, 0);
-  console.log('Boot checks passed: decoded high-resolution logo, minimum visibility, single fade, reduced motion, failed image, slow image, initialization failure and timeout recovery.');
+  for (const options of [{ installed: true }, { ios: true }, { installed: true, decode: 'pending' }, { installed: true, decode: 'error' }]) {
+    const test = fixture(options);
+    assert(test.classes.has('app-native-launch'));
+    assert(test.classes.has('app-booting'), 'Keep unfinished app content hidden during installed launches');
+    assert.equal(await test.api.ready(), false, 'Installed launches must not wait for or display a second logo');
+    await test.api.finish();
+    assert.equal(test.classes.size, 0, 'Installed apps reveal the dashboard without decorative delays');
+    assert.equal(test.timers.size, 0);
+  }
+  const installedFallback = fixture({ installed: true });
+  await installedFallback.advance(10000);
+  assert.equal(installedFallback.classes.size, 0, 'Installed launch still recovers from missing application code');
+  console.log('Boot checks passed: browser logo/fade, installed launch without repeated logo or delay, iOS standalone, reduced motion, failed/slow images, initialization failure and timeout recovery.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

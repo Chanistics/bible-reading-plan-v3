@@ -5872,20 +5872,20 @@ body.light-mode .calendar-workspace .calendar-cell-parasha {
     align-self: end;
     z-index: 5;
     min-height: 44px;
-    margin: calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-week-event-lanes, 0) + 4px) 3px 2px;
-    padding: 8px 6px;
+    margin: calc(var(--calendar-event-top) + var(--calendar-event-step) * var(--calendar-week-event-lanes, 0) + 4px) 3px 1px;
+    padding: 18px 6px 2px;
     border: 0;
     border-radius: 4px;
     background: transparent;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: 2px 8px;
   }
   .calendar-workspace #calendar-grid-cells .torah-column-cell::before {
     content: '';
     position: absolute;
-    inset: 6px 0;
+    inset: 18px 0 0;
     border-radius: 4px;
     background: var(--calendar-muted-surface);
     pointer-events: none;

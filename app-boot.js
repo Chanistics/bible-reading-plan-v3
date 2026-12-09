@@ -2,6 +2,8 @@
   'use strict';
   const classes = document.documentElement.classList;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  const nativeLaunch = window.matchMedia?.('(display-mode: standalone)').matches === true
+    || window.navigator?.standalone === true;
   let started = false;
   let closed = false;
   let shownAt = null;
@@ -12,12 +14,13 @@
   function dismiss() {
     closed = true;
     clearTimeout(fallback);
-    classes.remove('app-booting', 'app-revealing');
+    classes.remove('app-booting', 'app-revealing', 'app-native-launch');
     document.getElementById('app-boot-screen')?.setAttribute('aria-hidden', 'true');
   }
 
   async function ready() {
-    if (!started || closed) return false;
+    // Installed apps already show the platform splash; do not replay its logo.
+    if (!started || closed || nativeLaunch) return false;
     if (readyPromise) return readyPromise;
     readyPromise = (async () => {
       const image = document.getElementById('app-boot-logo');
@@ -66,6 +69,7 @@
   } catch (_) { /* The welcome screen remains available if storage is unavailable. */ }
   try { started = started || sessionStorage.getItem('returnToBibleReader') === '1'; } catch (_) { /* Optional reader restore. */ }
   if (started) {
+    if (nativeLaunch) classes.add('app-native-launch');
     classes.add('app-booting');
     fallback = setTimeout(dismiss, 10000);
   }

@@ -9,6 +9,13 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const data = JSON.parse(read('assets/branding/asset-index.json'));
 const html = read('index.html');
 const manifest = JSON.parse(read('manifest.json'));
+const master = fs.readFileSync(path.join(root, data.source));
+assert.equal(master.subarray(1, 4).toString(), 'PNG');
+const masterSize = master.readUInt32BE(16);
+assert.equal(master.readUInt32BE(20), masterSize, 'App icon master must be square');
+assert(masterSize >= 1024, 'App icon master must support the largest published icon without enlargement');
+assert.equal(manifest.background_color, data.background, 'Native launch background must match the icon palette');
+assert(html.includes(`background: ${data.background};`), 'The boot screen must match the native launch background');
 const release = JSON.parse(read('sw.js').match(/const RELEASE = (\{[^\n]+\});/)[1]);
 const base = 'https://chanistics.github.io/bible-reading-plan-v3/';
 assert.equal(new URL(manifest.id, base).href, new URL('./index.html', base).href, 'Keep the existing installed-app identity');
@@ -35,7 +42,7 @@ for (const record of data.records) {
     const landscape = record.orientation === 'landscape';
     assert.equal(record.width, (landscape ? record.cssHeight : record.cssWidth) * record.scale);
     assert.equal(record.height, (landscape ? record.cssWidth : record.cssHeight) * record.scale);
-    assert(record.logoSize <= 1254, 'Never enlarge the logo master');
+    assert(record.logoSize <= masterSize, 'Never enlarge the logo master');
     assert(html.includes(`href="${record.path}" media="screen and (device-width: ${record.cssWidth}px) and (device-height: ${record.cssHeight}px) and (-webkit-device-pixel-ratio: ${record.scale}) and (orientation: ${record.orientation})"`));
   }
 }
@@ -50,31 +57,24 @@ assert.deepEqual(manifest.icons.filter(icon => icon.purpose === 'any').map(icon 
 assert.equal(manifest.icons.filter(icon => icon.purpose === 'maskable').length, 2);
 assert(!read('style.css').includes("url('hero.png')"));
 
-const bootScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(source => source.includes('app-booting'));
-assert(bootScript);
-for (const state of [null, { hasEntered: false }, { hasEntered: true }, 'corrupt', 'blocked']) {
-  const classes = new Set();
-  let fallback;
-  const context = { window: {}, document: { documentElement: { classList: { add: key => classes.add(key), remove: key => classes.delete(key) } } },
-    localStorage: { getItem() { if (state === 'blocked') throw new Error('Blocked'); return state === 'corrupt' ? '{' : JSON.stringify(state); } },
-    setTimeout(fn, ms) { assert.equal(ms, 10000); fallback = fn; return 1; } };
-  vm.runInNewContext(bootScript, context);
-  assert.equal(classes.has('app-booting'), state?.hasEntered === true);
-  if (fallback) { fallback(); assert(!classes.has('app-booting'), 'A failed script must not trap the user behind the boot screen'); }
-}
-assert(read('app.js').includes("document.documentElement?.classList.remove('app-booting')"));
+const bootIcon = manifest.icons.find(icon => icon.sizes === '1024x1024' && icon.purpose === 'any');
+assert(html.includes(`<link rel="preload" as="image" href="${bootIcon.src}" fetchpriority="high">`));
+assert(html.includes(`<img id="app-boot-logo" src="${bootIcon.src}"`), 'Boot artwork always uses the full-resolution asset');
+assert(html.includes('<script src="app-boot.js?v=1"></script>'));
+assert(release.assets.some(asset => asset.url === './app-boot.js?v=1'));
+assert(html.includes('prefers-reduced-motion: reduce'));
 (async () => {
   for (const fails of [false, true]) {
-    let removed = false, cleared = false;
+    let prepared = false, finished = false;
     const element = { addEventListener() {}, classList: { add() {}, remove() {} } };
-    const context = { console, Date, setTimeout, clearTimeout: () => { cleared = true; },
-      window: { addEventListener() {}, appBootTimeout: 1 },
-      document: { getElementById: () => element, documentElement: { classList: { remove: name => { removed = name === 'app-booting'; } } } },
+    const context = { console, Date, setTimeout, clearTimeout,
+      window: { addEventListener() {}, AppBoot: { async ready() { prepared = true; }, async finish({ failed }) { assert.equal(failed, fails); finished = true; } } },
+      document: { getElementById: () => element },
       localStorage: { getItem: () => null, setItem() {} }, sessionStorage: { getItem: () => null } };
     vm.createContext(context);
     vm.runInContext(read('app.js'), context);
     await vm.runInContext(`appInitializationPromise = ${fails ? 'Promise.reject(new Error("test"))' : 'Promise.resolve()'}; enterApplication();`, context);
-    assert(removed && cleared, 'Successful and failed initialization must both dismiss the boot screen');
+    assert(prepared && finished, 'Successful and failed initialization must both complete the boot sequence');
   }
   console.log(`Branding checks passed: ${data.records.length} versioned image assets, 38 pixel-matched launch screens, stable app identity, offline release inclusion and boot recovery.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

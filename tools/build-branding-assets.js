@@ -5,7 +5,8 @@ const crypto = require('node:crypto');
 const sharp = require('sharp');
 const root = path.resolve(__dirname, '..');
 const directory = path.join(root, 'assets/branding');
-const background = '#232323';
+const background = '#103e33';
+const logoSource = 'assets/branding/logo-green-source.png';
 const profiles = [
   [320, 568, 2], [375, 667, 2], [414, 736, 3], [375, 812, 3],
   [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 2],
@@ -25,7 +26,7 @@ async function main() {
     records.push({ path: relative, ...extra });
     return relative;
   };
-  const logo = fs.readFileSync(path.join(root, 'logo-highres.png'));
+  const logo = fs.readFileSync(path.join(root, logoSource));
   const icons = [];
   for (const size of [192, 512, 1024]) {
     const src = write(`icon-${size}`, await sharp(logo).resize(size, size, { withoutEnlargement: true }).png().toBuffer(), 'png', { kind: 'icon', width: size, height: size });
@@ -70,11 +71,11 @@ async function main() {
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   const htmlFile = path.join(root, 'index.html');
   let html = fs.readFileSync(htmlFile, 'utf8');
-  const tags = [`  <link rel="icon" href="${icons[0].src}" type="image/png" sizes="192x192">`, ...touchLinks, ...startupLinks];
+  const tags = [`  <link rel="preload" as="image" href="${icons[2].src}" fetchpriority="high">`, `  <link rel="icon" href="${icons[0].src}" type="image/png" sizes="192x192">`, ...touchLinks, ...startupLinks];
   html = html.replace(/<!-- BRANDING_START -->[\s\S]*?<!-- BRANDING_END -->/, `<!-- BRANDING_START -->\n${tags.join('\n')}\n  <!-- BRANDING_END -->`);
-  html = html.replace(/<!-- BOOT_LOGO_START -->[\s\S]*?<!-- BOOT_LOGO_END -->/, `<!-- BOOT_LOGO_START -->\n    <img src="${icons[2].src}" srcset="${icons[1].src} 512w, ${icons[2].src} 1024w" sizes="220px" width="220" height="220" alt="P274" decoding="sync">\n    <!-- BOOT_LOGO_END -->`);
+  html = html.replace(/<!-- BOOT_LOGO_START -->[\s\S]*?<!-- BOOT_LOGO_END -->/, `<!-- BOOT_LOGO_START -->\n    <img id="app-boot-logo" src="${icons[2].src}" width="220" height="220" alt="P274" loading="eager" fetchpriority="high" decoding="async">\n    <!-- BOOT_LOGO_END -->`);
   fs.writeFileSync(htmlFile, html);
-  fs.writeFileSync(path.join(directory, 'asset-index.json'), JSON.stringify({ source: 'logo-highres.png', shell, records }, null, 2) + '\n');
+  fs.writeFileSync(path.join(directory, 'asset-index.json'), JSON.stringify({ source: logoSource, background, shell, records }, null, 2) + '\n');
   console.log(`Branding: ${icons.length} manifest icons, ${touchLinks.length} touch icons, ${startupLinks.length} native launch images, 2 native-resolution welcome backgrounds.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

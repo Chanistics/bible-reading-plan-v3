@@ -1139,6 +1139,7 @@ function showInitializationError(error) {
 
 async function enterApplication({ resetActiveTab = false } = {}) {
   showAppPages();
+  await window.AppBoot?.ready();
   appState = loadAppState();
   appState.hasEntered = true;
   if (resetActiveTab) appState.activeTab = 'dashboard';
@@ -1151,13 +1152,14 @@ async function enterApplication({ resetActiveTab = false } = {}) {
       throw error;
     });
   }
+  let failed = false;
   try {
     await appInitializationPromise;
   } catch (error) {
+    failed = true;
     // The retry control displayed above owns the recovery path.
   } finally {
-    clearTimeout(window.appBootTimeout);
-    document.documentElement?.classList.remove('app-booting');
+    await window.AppBoot?.finish({ failed });
   }
 }
 
@@ -2359,6 +2361,11 @@ function getCalendarMonthWeeks(year, month) {
     Array.from({ length: 7 }, (_, day) => shiftDateByDays(startDate, week * 7 + day)));
 }
 
+function shouldShowCalendarHebrewDate(hebrewDate, holidayRules = []) {
+  return Boolean(hebrewDate.hd && hebrewDate.hm) &&
+    (Number(hebrewDate.hd) === 1 || holidayRules.length > 0);
+}
+
 // 대시보드 캘린더 렌더링
 function renderCalendar() {
   if (!calendarCurrentDate) {
@@ -2420,14 +2427,16 @@ function renderCalendar() {
         if (dateStr === activeDateStr) cell.classList.add('active-highlight');
         
         const hebDate = getHebrewDateNatively(dateStr);
-        const hebrewMonthLabel = Number(hebDate.hd) === 1
-          ? `<span class="calendar-hebrew-month">${escapeHtml(hebDate.hm)}</span>` : '';
+        const hebrewLabel = shouldShowCalendarHebrewDate(hebDate, holidayRules)
+          ? `<span class="calendar-cell-heb" title="${escapeHtml(`히브리력 ${hebDate.hm} ${hebDate.hd}, ${hebDate.hy}`)}"><span class="calendar-hebrew-month">${escapeHtml(hebDate.hm)}</span> <span>${escapeHtml(hebDate.hd)}</span></span>` : '';
         cell.dataset.dateStr = dateStr;
         cell.setAttribute('aria-label', `${cell.title} · 히브리력 ${hebDate.hm} ${hebDate.hd}일 · 일정 보기`);
         
         cell.innerHTML = `
-          <span class="calendar-cell-greg">${outsideMonth && (col === 0 || day === 1) ? `<span class="calendar-adjacent-month">${date.getUTCMonth() + 1}월</span> ` : ''}${day}</span>
-          <span class="calendar-cell-heb" title="${escapeHtml(`히브리력 ${hebDate.hm} ${hebDate.hd}, ${hebDate.hy}`)}">${hebrewMonthLabel}<span>${escapeHtml(hebDate.hd || '')}</span></span>
+          <span class="calendar-cell-date">
+            ${hebrewLabel}
+            <span class="calendar-cell-greg">${outsideMonth && (col === 0 || day === 1) ? `<span class="calendar-adjacent-month">${date.getUTCMonth() + 1}월</span> ` : ''}${day}</span>
+          </span>
         `;
         
         // 클릭 시 날짜 선택 및 팝업 모달창 띄우기

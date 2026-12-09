@@ -103,6 +103,10 @@ function main() {
   }
 
   const years = context.window.BUNDLED_HEBCAL_DATA.years;
+  assert(context.shouldShowCalendarHebrewDate({ hd: '1', hm: 'Tevet' }, []), 'Show the Hebrew month on its first day');
+  assert(context.shouldShowCalendarHebrewDate({ hd: '25', hm: 'Kislev' }, [{ key: 'Chanukah' }]), 'Show Hebrew dates during displayed festivals');
+  assert(!context.shouldShowCalendarHebrewDate({ hd: '2', hm: 'Tevet' }, []), 'Ordinary dates have no visible Hebrew label');
+  assert(!context.shouldShowCalendarHebrewDate({ hd: '', hm: '' }, [{ key: 'Chanukah' }]), 'Do not show empty calendar metadata');
   assert.strictEqual(context.window.BUNDLED_HEBCAL_DATA.calendarStandard, 'israel', 'Bundled calendar must use Israel observance');
   const allEvents = Object.values(years).flat();
   assert(!allEvents.some(item => /^(?:Pesach VIII|Shavuot II|Simchat Torah)$/.test(item.title)), 'Diaspora-only festival days must not be bundled');

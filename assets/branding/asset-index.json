@@ -1,106 +1,107 @@
 {
-  "source": "logo-highres.png",
+  "source": "assets/branding/logo-green-source.png",
+  "background": "#103e33",
   "shell": [
-    "./assets/branding/icon-192-d575d4f08687.png",
-    "./assets/branding/icon-512-e5970e56d01f.png",
-    "./assets/branding/icon-1024-5cd31de1849b.png",
-    "./assets/branding/icon-maskable-512-398220dc7297.png",
-    "./assets/branding/icon-maskable-1024-7db9c64b8bf5.png",
-    "./assets/branding/apple-touch-152-856c69e9a0e1.png",
-    "./assets/branding/apple-touch-167-9b651e4942f8.png",
-    "./assets/branding/apple-touch-180-bedb45e8a266.png",
-    "./assets/branding/startup-640x1136-bf6b8b5adfc3.png",
-    "./assets/branding/startup-1136x640-31f82c159a2e.png",
-    "./assets/branding/startup-750x1334-3e19d34e164d.png",
-    "./assets/branding/startup-1334x750-b376a81f8915.png",
-    "./assets/branding/startup-1242x2208-21e7615aa76a.png",
-    "./assets/branding/startup-2208x1242-7a2e0aae165e.png",
-    "./assets/branding/startup-1125x2436-96ec11ee34c0.png",
-    "./assets/branding/startup-2436x1125-cf4909b2174a.png",
-    "./assets/branding/startup-1170x2532-743ef177e87d.png",
-    "./assets/branding/startup-2532x1170-d5f5b4ff5b64.png",
-    "./assets/branding/startup-1179x2556-0f9466925724.png",
-    "./assets/branding/startup-2556x1179-8c51ddb8b046.png",
-    "./assets/branding/startup-1206x2622-844abc26379d.png",
-    "./assets/branding/startup-2622x1206-4304c6478f97.png",
-    "./assets/branding/startup-828x1792-b6db3ee235aa.png",
-    "./assets/branding/startup-1792x828-ecf3950c28a3.png",
-    "./assets/branding/startup-1242x2688-c43d1c08bbaf.png",
-    "./assets/branding/startup-2688x1242-d437aef5e7a9.png",
-    "./assets/branding/startup-1284x2778-1bb28b0532d8.png",
-    "./assets/branding/startup-2778x1284-2e5b091912d0.png",
-    "./assets/branding/startup-1290x2796-f1da5ff79f63.png",
-    "./assets/branding/startup-2796x1290-91530910d072.png",
-    "./assets/branding/startup-1320x2868-c469ac9823c3.png",
-    "./assets/branding/startup-2868x1320-67680adfdd2c.png",
-    "./assets/branding/startup-1536x2048-2a3bc6b3659b.png",
-    "./assets/branding/startup-2048x1536-3e5b7a356220.png",
-    "./assets/branding/startup-1620x2160-b5a339d3a51b.png",
-    "./assets/branding/startup-2160x1620-0f87a6a76276.png",
-    "./assets/branding/startup-1640x2360-a6c8bc2a8c2d.png",
-    "./assets/branding/startup-2360x1640-5f7c99b8c95c.png",
-    "./assets/branding/startup-1668x2388-f4c414928ac4.png",
-    "./assets/branding/startup-2388x1668-c26252298b58.png",
-    "./assets/branding/startup-1668x2420-7ac606531322.png",
-    "./assets/branding/startup-2420x1668-cfbc55a1e870.png",
-    "./assets/branding/startup-2048x2732-bbfdaedb3311.png",
-    "./assets/branding/startup-2732x2048-731165bfdc95.png",
-    "./assets/branding/startup-2064x2752-a85a883dc7ab.png",
-    "./assets/branding/startup-2752x2064-0cfca4b94f49.png",
+    "./assets/branding/icon-192-f19cd5fa8e74.png",
+    "./assets/branding/icon-512-ab2c3220aafd.png",
+    "./assets/branding/icon-1024-ba54ae082878.png",
+    "./assets/branding/icon-maskable-512-7d7597791792.png",
+    "./assets/branding/icon-maskable-1024-24ded298ce4a.png",
+    "./assets/branding/apple-touch-152-a0ddfbf8b2a0.png",
+    "./assets/branding/apple-touch-167-0c611c4b6895.png",
+    "./assets/branding/apple-touch-180-693927f68e6d.png",
+    "./assets/branding/startup-640x1136-b1c790e59d50.png",
+    "./assets/branding/startup-1136x640-9c2ed23db23b.png",
+    "./assets/branding/startup-750x1334-2dde4476643c.png",
+    "./assets/branding/startup-1334x750-0e7c55397618.png",
+    "./assets/branding/startup-1242x2208-20a8b6b169b8.png",
+    "./assets/branding/startup-2208x1242-8ec908d320bb.png",
+    "./assets/branding/startup-1125x2436-b1eef88804ad.png",
+    "./assets/branding/startup-2436x1125-e0da67b52f2c.png",
+    "./assets/branding/startup-1170x2532-52f5e736c6bd.png",
+    "./assets/branding/startup-2532x1170-8843a96f52b3.png",
+    "./assets/branding/startup-1179x2556-1aca7b2bd8bb.png",
+    "./assets/branding/startup-2556x1179-ea803dcbe2de.png",
+    "./assets/branding/startup-1206x2622-d14d69d37ac7.png",
+    "./assets/branding/startup-2622x1206-aa682d0b011c.png",
+    "./assets/branding/startup-828x1792-cb65355a95d6.png",
+    "./assets/branding/startup-1792x828-39cd582b15ec.png",
+    "./assets/branding/startup-1242x2688-6681077d055f.png",
+    "./assets/branding/startup-2688x1242-b8d406a76a0b.png",
+    "./assets/branding/startup-1284x2778-5f3e3c952ede.png",
+    "./assets/branding/startup-2778x1284-6ff4d728ef12.png",
+    "./assets/branding/startup-1290x2796-9aceb32666d2.png",
+    "./assets/branding/startup-2796x1290-1eae04d9b39f.png",
+    "./assets/branding/startup-1320x2868-e5990a58b6ca.png",
+    "./assets/branding/startup-2868x1320-e26760032485.png",
+    "./assets/branding/startup-1536x2048-e6ddca5dae6d.png",
+    "./assets/branding/startup-2048x1536-c5aa939d13ae.png",
+    "./assets/branding/startup-1620x2160-5558dc665ecf.png",
+    "./assets/branding/startup-2160x1620-28ef064d95b9.png",
+    "./assets/branding/startup-1640x2360-8c88f9afdcb9.png",
+    "./assets/branding/startup-2360x1640-bab53336d478.png",
+    "./assets/branding/startup-1668x2388-ee78a4f0db63.png",
+    "./assets/branding/startup-2388x1668-cf50fc4de1ac.png",
+    "./assets/branding/startup-1668x2420-305f74dada80.png",
+    "./assets/branding/startup-2420x1668-991a08ed3806.png",
+    "./assets/branding/startup-2048x2732-0f466fa76a49.png",
+    "./assets/branding/startup-2732x2048-527a98a59891.png",
+    "./assets/branding/startup-2064x2752-04476326ba3a.png",
+    "./assets/branding/startup-2752x2064-118d9ce9a780.png",
     "./assets/branding/welcome-landscape-aac5624d3341.webp",
     "./assets/branding/welcome-portrait-499deca9b09c.webp"
   ],
   "records": [
     {
-      "path": "assets/branding/icon-192-d575d4f08687.png",
+      "path": "assets/branding/icon-192-f19cd5fa8e74.png",
       "kind": "icon",
       "width": 192,
       "height": 192
     },
     {
-      "path": "assets/branding/icon-512-e5970e56d01f.png",
+      "path": "assets/branding/icon-512-ab2c3220aafd.png",
       "kind": "icon",
       "width": 512,
       "height": 512
     },
     {
-      "path": "assets/branding/icon-1024-5cd31de1849b.png",
+      "path": "assets/branding/icon-1024-ba54ae082878.png",
       "kind": "icon",
       "width": 1024,
       "height": 1024
     },
     {
-      "path": "assets/branding/icon-maskable-512-398220dc7297.png",
+      "path": "assets/branding/icon-maskable-512-7d7597791792.png",
       "kind": "maskable",
       "width": 512,
       "height": 512
     },
     {
-      "path": "assets/branding/icon-maskable-1024-7db9c64b8bf5.png",
+      "path": "assets/branding/icon-maskable-1024-24ded298ce4a.png",
       "kind": "maskable",
       "width": 1024,
       "height": 1024
     },
     {
-      "path": "assets/branding/apple-touch-152-856c69e9a0e1.png",
+      "path": "assets/branding/apple-touch-152-a0ddfbf8b2a0.png",
       "kind": "touch",
       "width": 152,
       "height": 152
     },
     {
-      "path": "assets/branding/apple-touch-167-9b651e4942f8.png",
+      "path": "assets/branding/apple-touch-167-0c611c4b6895.png",
       "kind": "touch",
       "width": 167,
       "height": 167
     },
     {
-      "path": "assets/branding/apple-touch-180-bedb45e8a266.png",
+      "path": "assets/branding/apple-touch-180-693927f68e6d.png",
       "kind": "touch",
       "width": 180,
       "height": 180
     },
     {
-      "path": "assets/branding/startup-640x1136-bf6b8b5adfc3.png",
+      "path": "assets/branding/startup-640x1136-b1c790e59d50.png",
       "kind": "startup",
       "width": 640,
       "height": 1136,
@@ -111,7 +112,7 @@
       "logoSize": 410
     },
     {
-      "path": "assets/branding/startup-1136x640-31f82c159a2e.png",
+      "path": "assets/branding/startup-1136x640-9c2ed23db23b.png",
       "kind": "startup",
       "width": 1136,
       "height": 640,
@@ -122,7 +123,7 @@
       "logoSize": 410
     },
     {
-      "path": "assets/branding/startup-750x1334-3e19d34e164d.png",
+      "path": "assets/branding/startup-750x1334-2dde4476643c.png",
       "kind": "startup",
       "width": 750,
       "height": 1334,
@@ -133,7 +134,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1334x750-b376a81f8915.png",
+      "path": "assets/branding/startup-1334x750-0e7c55397618.png",
       "kind": "startup",
       "width": 1334,
       "height": 750,
@@ -144,7 +145,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1242x2208-21e7615aa76a.png",
+      "path": "assets/branding/startup-1242x2208-20a8b6b169b8.png",
       "kind": "startup",
       "width": 1242,
       "height": 2208,
@@ -155,7 +156,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2208x1242-7a2e0aae165e.png",
+      "path": "assets/branding/startup-2208x1242-8ec908d320bb.png",
       "kind": "startup",
       "width": 2208,
       "height": 1242,
@@ -166,7 +167,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1125x2436-96ec11ee34c0.png",
+      "path": "assets/branding/startup-1125x2436-b1eef88804ad.png",
       "kind": "startup",
       "width": 1125,
       "height": 2436,
@@ -177,7 +178,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2436x1125-cf4909b2174a.png",
+      "path": "assets/branding/startup-2436x1125-e0da67b52f2c.png",
       "kind": "startup",
       "width": 2436,
       "height": 1125,
@@ -188,7 +189,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1170x2532-743ef177e87d.png",
+      "path": "assets/branding/startup-1170x2532-52f5e736c6bd.png",
       "kind": "startup",
       "width": 1170,
       "height": 2532,
@@ -199,7 +200,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2532x1170-d5f5b4ff5b64.png",
+      "path": "assets/branding/startup-2532x1170-8843a96f52b3.png",
       "kind": "startup",
       "width": 2532,
       "height": 1170,
@@ -210,7 +211,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1179x2556-0f9466925724.png",
+      "path": "assets/branding/startup-1179x2556-1aca7b2bd8bb.png",
       "kind": "startup",
       "width": 1179,
       "height": 2556,
@@ -221,7 +222,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2556x1179-8c51ddb8b046.png",
+      "path": "assets/branding/startup-2556x1179-ea803dcbe2de.png",
       "kind": "startup",
       "width": 2556,
       "height": 1179,
@@ -232,7 +233,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1206x2622-844abc26379d.png",
+      "path": "assets/branding/startup-1206x2622-d14d69d37ac7.png",
       "kind": "startup",
       "width": 1206,
       "height": 2622,
@@ -243,7 +244,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2622x1206-4304c6478f97.png",
+      "path": "assets/branding/startup-2622x1206-aa682d0b011c.png",
       "kind": "startup",
       "width": 2622,
       "height": 1206,
@@ -254,7 +255,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-828x1792-b6db3ee235aa.png",
+      "path": "assets/branding/startup-828x1792-cb65355a95d6.png",
       "kind": "startup",
       "width": 828,
       "height": 1792,
@@ -265,7 +266,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1792x828-ecf3950c28a3.png",
+      "path": "assets/branding/startup-1792x828-39cd582b15ec.png",
       "kind": "startup",
       "width": 1792,
       "height": 828,
@@ -276,7 +277,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1242x2688-c43d1c08bbaf.png",
+      "path": "assets/branding/startup-1242x2688-6681077d055f.png",
       "kind": "startup",
       "width": 1242,
       "height": 2688,
@@ -287,7 +288,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2688x1242-d437aef5e7a9.png",
+      "path": "assets/branding/startup-2688x1242-b8d406a76a0b.png",
       "kind": "startup",
       "width": 2688,
       "height": 1242,
@@ -298,7 +299,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1284x2778-1bb28b0532d8.png",
+      "path": "assets/branding/startup-1284x2778-5f3e3c952ede.png",
       "kind": "startup",
       "width": 1284,
       "height": 2778,
@@ -309,7 +310,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2778x1284-2e5b091912d0.png",
+      "path": "assets/branding/startup-2778x1284-6ff4d728ef12.png",
       "kind": "startup",
       "width": 2778,
       "height": 1284,
@@ -320,7 +321,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1290x2796-f1da5ff79f63.png",
+      "path": "assets/branding/startup-1290x2796-9aceb32666d2.png",
       "kind": "startup",
       "width": 1290,
       "height": 2796,
@@ -331,7 +332,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2796x1290-91530910d072.png",
+      "path": "assets/branding/startup-2796x1290-1eae04d9b39f.png",
       "kind": "startup",
       "width": 2796,
       "height": 1290,
@@ -342,7 +343,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1320x2868-c469ac9823c3.png",
+      "path": "assets/branding/startup-1320x2868-e5990a58b6ca.png",
       "kind": "startup",
       "width": 1320,
       "height": 2868,
@@ -353,7 +354,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-2868x1320-67680adfdd2c.png",
+      "path": "assets/branding/startup-2868x1320-e26760032485.png",
       "kind": "startup",
       "width": 2868,
       "height": 1320,
@@ -364,7 +365,7 @@
       "logoSize": 660
     },
     {
-      "path": "assets/branding/startup-1536x2048-2a3bc6b3659b.png",
+      "path": "assets/branding/startup-1536x2048-e6ddca5dae6d.png",
       "kind": "startup",
       "width": 1536,
       "height": 2048,
@@ -375,7 +376,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2048x1536-3e5b7a356220.png",
+      "path": "assets/branding/startup-2048x1536-c5aa939d13ae.png",
       "kind": "startup",
       "width": 2048,
       "height": 1536,
@@ -386,7 +387,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1620x2160-b5a339d3a51b.png",
+      "path": "assets/branding/startup-1620x2160-5558dc665ecf.png",
       "kind": "startup",
       "width": 1620,
       "height": 2160,
@@ -397,7 +398,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2160x1620-0f87a6a76276.png",
+      "path": "assets/branding/startup-2160x1620-28ef064d95b9.png",
       "kind": "startup",
       "width": 2160,
       "height": 1620,
@@ -408,7 +409,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1640x2360-a6c8bc2a8c2d.png",
+      "path": "assets/branding/startup-1640x2360-8c88f9afdcb9.png",
       "kind": "startup",
       "width": 1640,
       "height": 2360,
@@ -419,7 +420,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2360x1640-5f7c99b8c95c.png",
+      "path": "assets/branding/startup-2360x1640-bab53336d478.png",
       "kind": "startup",
       "width": 2360,
       "height": 1640,
@@ -430,7 +431,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1668x2388-f4c414928ac4.png",
+      "path": "assets/branding/startup-1668x2388-ee78a4f0db63.png",
       "kind": "startup",
       "width": 1668,
       "height": 2388,
@@ -441,7 +442,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2388x1668-c26252298b58.png",
+      "path": "assets/branding/startup-2388x1668-cf50fc4de1ac.png",
       "kind": "startup",
       "width": 2388,
       "height": 1668,
@@ -452,7 +453,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-1668x2420-7ac606531322.png",
+      "path": "assets/branding/startup-1668x2420-305f74dada80.png",
       "kind": "startup",
       "width": 1668,
       "height": 2420,
@@ -463,7 +464,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2420x1668-cfbc55a1e870.png",
+      "path": "assets/branding/startup-2420x1668-991a08ed3806.png",
       "kind": "startup",
       "width": 2420,
       "height": 1668,
@@ -474,7 +475,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2048x2732-bbfdaedb3311.png",
+      "path": "assets/branding/startup-2048x2732-0f466fa76a49.png",
       "kind": "startup",
       "width": 2048,
       "height": 2732,
@@ -485,7 +486,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2732x2048-731165bfdc95.png",
+      "path": "assets/branding/startup-2732x2048-527a98a59891.png",
       "kind": "startup",
       "width": 2732,
       "height": 2048,
@@ -496,7 +497,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2064x2752-a85a883dc7ab.png",
+      "path": "assets/branding/startup-2064x2752-04476326ba3a.png",
       "kind": "startup",
       "width": 2064,
       "height": 2752,
@@ -507,7 +508,7 @@
       "logoSize": 440
     },
     {
-      "path": "assets/branding/startup-2752x2064-0cfca4b94f49.png",
+      "path": "assets/branding/startup-2752x2064-118d9ce9a780.png",
       "kind": "startup",
       "width": 2752,
       "height": 2064,

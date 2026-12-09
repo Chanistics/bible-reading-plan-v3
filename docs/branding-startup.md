@@ -3,10 +3,10 @@
 ## Changes
 
 - Existing P274 identity, app name, start URL and installed-app identity remain unchanged.
-- Icon URLs now contain a content hash. Manifest icons are 192, 512 and 1024 pixels; separate padded maskable icons are 512 and 1024 pixels. Apple touch icons are 152, 167 and 180 pixels. All derive from the existing 1254-pixel `logo-highres.png` master without enlargement.
+- Icon URLs contain a content hash. Manifest icons are 192, 512 and 1024 pixels; separate padded maskable icons are 512 and 1024 pixels. Apple touch icons are 152, 167 and 180 pixels. All derive from the 1254-pixel `assets/branding/logo-green-source.png` master without enlargement. This green/ivory color variant preserves the P274 mark and tagline; the earlier charcoal master `logo-highres.png` remains unchanged. Native launch screens and the in-app boot screen use the matching dark green background `#103e33`.
 - The manifest stays at `manifest.json?v=2`. Its explicit `id` matches the previous implicit identity (`./index.html`). Do not change this URL to force icon updates.
 - Nineteen screen-size/density profiles have separate portrait and landscape PNG launch screens: 38 images at actual display pixel dimensions. The logo occupies at most 220 CSS pixels, avoiding enlargement of a small icon across the screen. These files are palette-optimized to keep offline downloads smaller.
-- Returning readers see a resolution-appropriate P274 loading mark instead of a flash of the welcome screen. Initialization success and failure both dismiss it, with a 10-second fallback if application scripts fail.
+- Returning readers preload and decode the 1024-pixel green P274 logo before reading-plan setup. The logo remains visible for at least 700ms after decoding, then fades for 280ms over the ready dashboard. Reduced-motion preferences, image failures and initialization errors skip the decorative wait. A 10-second fallback prevents a permanent overlay if application scripts fail. `app-boot.js` is included in the offline release; first-time browser visitors still see the welcome screen.
 - The welcome scene uses separate landscape and portrait assets. Built-in image generation returned native 1672x941 and 941x1672 PNG masters, not the requested 3840x2160/2160x3840. Neither is artificially enlarged. WebP delivery assets preserve these dimensions; they do not claim 4K detail.
 
 ## Files and Rebuild
@@ -26,6 +26,14 @@ Sources: [Chrome update behavior, January 2026](https://developer.chrome.com/blo
 Real iOS/Android installed-icon replacement and native launch behavior require device testing; metadata and pixel validation do not prove that an OS has replaced a cached icon.
 
 ## Generation Prompts
+
+### Green/Ivory App Icon
+
+Edited from `logo-highres.png` with the built-in image tool. Native output: 1254x1254 pixels, saved as `assets/branding/logo-green-source.png`. The output's subtly textured green differs slightly from the requested hex value; the surrounding launch background uses `#103e33` to match its edge. Original text, mark proportions and composition were visually checked.
+
+Prompt: "Use case: precise-object-edit. Asset type: production square app icon master for the existing P274 Bible Reading Plan. Input image 1 is the EDIT TARGET, not a loose reference. Change COLORS ONLY. Replace the charcoal background with a uniform solid deep forest green #173E35. Change the large P274 lettering and the existing tagline to warm light ivory #FFF7E6. Preserve the exact original shapes of P274, typography, sizes, spacing, alignment, placements, proportions, margins and full composition. Preserve the exact tagline including its quotation marks: ‘To Behold His Beauty’. No redesign, no new icon, no illustration, no rounded frame, no cropping, no extra text, no gradients or decorative effects. Crisp clean antialiased edges, subtle existing letter texture may remain but background should be solid and flat. Keep the image square, at least 1254x1254 pixels or the highest supported native square resolution. This is the same brand mark with a green and ivory color change only."
+
+### Welcome Backgrounds
 
 Both backgrounds used the built-in image generation tool, with the previous `hero.png` as the edit target. No API/CLI fallback was used.
 

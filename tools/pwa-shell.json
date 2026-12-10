@@ -20,6 +20,7 @@
   "./original-data/greek-lexicon.js",
   "./original-data/kjv1769-strong/index.js",
   "./app.js?v=79",
+  "./v4-export.js?v=1",
   "./app-update.js?v=3",
   "./manifest.json?v=2",
   "./prayer-journey.css?v=1",
